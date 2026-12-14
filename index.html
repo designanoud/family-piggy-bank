@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>حصالة العائلة</title>
+  <meta name="theme-color" content="#00463c">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐷</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>وضع تجريبي: الأرقام اللي تشوفونها وهمية، للتجربة بس</div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-pig" aria-hidden="true">🐷</span>
+      <div>
+        <h1>حصالة العائلة</h1>
+        <p class="sub">مع بعض نقفلها، قطة قطة</p>
+      </div>
+    </div>
+    <div class="level" id="level" title="مستوى العائلة"></div>
+  </header>
+
+  <main>
+    <div id="error" class="error" hidden></div>
+
+    <!-- 1. جولة الأسبوع -->
+    <section class="card round" id="round"></section>
+
+    <a class="cta" id="cta" target="_blank" rel="noopener">
+      <span>سجّل قطتك</span><span class="cta-coin" aria-hidden="true">🪙</span>
+    </a>
+
+    <!-- 2. الالتزامات القادمة -->
+    <section>
+      <h2>الالتزامات الجاية</h2>
+      <div class="bills" id="bills"></div>
+    </section>
+
+    <!-- 3. الأهداف الكبيرة -->
+    <section>
+      <h2>الأهداف الكبيرة</h2>
+      <div class="card goal" id="car"></div>
+      <div class="card goal" id="arrears"></div>
+    </section>
+
+    <!-- 4. التلعيب -->
+    <section>
+      <h2>إنجازاتنا</h2>
+      <div class="stats" id="stats"></div>
+      <div class="badges" id="badges"></div>
+    </section>
+
+    <!-- 5. آخر القطات -->
+    <section>
+      <h2>آخر القطات</h2>
+      <ul class="log card" id="log"></ul>
+    </section>
+
+    <footer>
+      <button class="link-btn" id="refresh">تحديث الأرقام</button>
+      <p id="updated"></p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
