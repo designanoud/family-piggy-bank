@@ -485,7 +485,7 @@
         C.START_DATE = fmtISO(start);
         $("demo-banner").hidden = false;
       } else {
-        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.SHEET_ID.trim())}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(C.SHEET_NAME)}&t=${Date.now()}`;
+        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.SHEET_ID.trim())}/gviz/tq?tqx=out:csv&headers=1${C.SHEET_NAME ? "&sheet=" + encodeURIComponent(C.SHEET_NAME) : ""}&t=${Date.now()}`;
         const res = await fetch(url, { cache: "no-store" });
         const txt = await res.text();
         if (!res.ok || /^\s*(<!DOCTYPE|<html)/i.test(txt)) throw new Error("private");

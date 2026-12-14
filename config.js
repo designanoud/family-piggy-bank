@@ -4,8 +4,8 @@
 window.CONFIG = {
   // ---- ربط Google Sheet و Form ----
   // خليه فاضي "" عشان يشتغل الموقع بالوضع التجريبي
-  SHEET_ID: "",
-  SHEET_NAME: "Form Responses 1",   // اسم ورقة الردود (التبويب تحت في الشيت)
+  SHEET_ID: "1PU99YcrwVOn-HHZze87dc298ZJMK0ov1QS-MQ56TXFw",
+  SHEET_NAME: "",                    // اسم التبويب تحت في الشيت. فاضي = أول تبويب
   FORM_URL: "",                      // رابط الفورم اللي ترسلينه للعائلة
 
   // ---- التواريخ (الصيغة: yyyy-mm-dd) ----
