@@ -629,7 +629,9 @@
     if (!h) return;
     e.stopPropagation();
     const said = h.querySelector(".say") || h.appendChild(Object.assign(document.createElement("span"), { className: "say" }));
-    said.textContent = CHEERS[(Math.random() * CHEERS.length) | 0].replace("جاهز/ة", h.dataset.boy ? "جاهز" : "جاهزة");
+    let i; do { i = (Math.random() * CHEERS.length) | 0; } while (i === CHEERS.last && CHEERS.length > 1);
+    CHEERS.last = i;
+    said.textContent = CHEERS[i].replace("جاهز/ة", h.dataset.boy ? "جاهز" : "جاهزة");
     h.classList.remove("poke"); void h.offsetWidth; h.classList.add("poke");
     clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove("poke"), 1800);
   });

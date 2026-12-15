@@ -51,7 +51,9 @@ em { font-style: normal; color: var(--coral); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-mark { width: 44px; display: block; }
-.brand-mark svg { display: block; width: 100%; transform: rotate(-6deg); }
+.brand-mark svg { display: block; width: 100%; overflow: visible; }
+.brand-mark circle:last-child { animation: drop 2.6s ease-in infinite; }
+@keyframes drop { 0%, 55% { transform: translateY(-6px); opacity: 0; } 65% { opacity: 1; } 85% { transform: translateY(10px); opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
 h1 { font-size: 24px; margin: 0; font-weight: 800; color: var(--green); }
 @media (prefers-color-scheme: dark) { h1 { color: var(--lime); } }
 .sub { margin: 0; color: var(--muted); font-size: 14px; }
