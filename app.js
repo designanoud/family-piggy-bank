@@ -356,6 +356,7 @@
         <span class="eyebrow">جولة الأسبوع</span>
         <span class="days">${daysLeft === 1 ? "آخر يوم 🔥" : `باقي ${daysTxt(daysLeft)}`}</span>
       </div>
+      <div class="round-body">
       <div class="circle" id="circle">
         <div class="mat"></div>
         <div class="pot" id="pot">
@@ -364,12 +365,19 @@
             <circle cx="50" cy="50" r="${R}" class="ring" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - P / 100)}"/>
           </svg>
           <div class="pot-in">
-            ${cur.met ? `<b>قفلناها!</b><small>${money(cur.total)} ريال 🎉</small>` : `<b>${money(cur.total)}</b><small>من ${money(goal)}</small>`}
+            ${cur.met ? `<b class="sm">قفلناها!</b><small>🎉</small>` : `<span class="pot-ic">🪙</span>`}
           </div>
         </div>
         ${seats}
       </div>
-      <p class="left">${cur.met ? "قفلنا جولة الأسبوع مع بعض 🤍" : `باقي <b>${money(left)}</b> ريال ونقفل الجولة 💪`}</p>
+      <div class="gauge" aria-label="ملخص الجولة">
+        <b>${money(cur.total)}</b>
+        <small>من ${money(goal)}</small>
+        <div class="vbar"><span style="height:${P}%"></span></div>
+        <b class="gp">${Math.floor(P)}%</b>
+        <small>${cur.met ? "مكتملة ✓" : `باقي ${money(left)}`}</small>
+      </div>
+      </div>
       <p class="hint">${hint}</p>`;
 
     // الالتزامات: بطاقة وحدة بأسطر مختصرة
@@ -503,6 +511,15 @@
 
   // ---------- صوت العملة ----------
   let actx = null;
+  function unlockAudio() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== "running") actx.resume();
+      const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
+      src.buffer = b; src.connect(actx.destination); src.start(0);
+    } catch {}
+  }
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
   const soundOn = () => { try { return localStorage.getItem("piggy-sound") !== "off"; } catch { return true; } };
   function ding(big) {
     if (!soundOn()) return;
@@ -513,7 +530,7 @@
       notes.forEach((f, i) => {
         const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.09;
         o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
         o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.4);
       });
@@ -674,7 +691,7 @@
     const m = C.MEMBERS.find((x) => x.id === sel.who);
     if (!m || !(sel.amount > 0)) return;
     const go = $("add-go"); go.disabled = true; go.textContent = "لحظة…";
-    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+    unlockAudio();
     const entry = { name: m.name, amount: Math.round(sel.amount * 100) / 100, item: sel.item, iso: fmtISO(new Date()), ts: Date.now() };
     try {
       if (DEMO) demoExtra.push([entry.iso, entry.name, String(entry.amount), entry.item]);

@@ -134,7 +134,17 @@ h2 { font-size: 18px; margin: 28px 4px 12px; font-weight: 800; }
 /* ---------- الحلقة ---------- */
 .round-head { align-items: center; }
 .days { font-size: 13px; padding: 6px 12px; }
-.circle { position: relative; width: 100%; max-width: 380px; aspect-ratio: 1; margin: 4px auto 18px; }
+.round-body { display: flex; align-items: center; gap: 6px; margin: 4px 0 14px; }
+.circle { position: relative; flex: 1; min-width: 0; max-width: 380px; aspect-ratio: 1; margin: 0 auto; }
+.gauge { flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; }
+.gauge b { font-size: 19px; }
+.gauge small { font-size: 11px; opacity: .8; }
+.gauge .gp { font-size: 15px; color: var(--lime); margin-top: 6px; }
+.vbar { width: 12px; height: 120px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .15); position: relative; overflow: hidden; }
+.vbar span { position: absolute; bottom: 0; left: 0; right: 0; background: var(--lime); border-radius: 99px; transition: height 1.2s cubic-bezier(.2, .8, .2, 1); }
+.round.done .vbar span { background: var(--coral); }
+.pot-ic { font-size: clamp(22px, 7vw, 32px); line-height: 1; }
+.pot-in b.sm { font-size: clamp(13px, 3.8vw, 17px); }
 @media (max-width: 360px) { .pile { font-size: 11px !important; padding: 2px 7px !important; } }
 .mat {
   position: absolute; inset: 9%; border-radius: 50%;
