@@ -346,13 +346,13 @@
       ${bar(pct(cur.total, goal), "thick")}
       <p class="left">${cur.met ? "قفلتوا جولة الأسبوع! أبطال 🎉" : `باقي <b>${money(left)}</b> ريال ونقفل الجولة 💪`}</p>
       <div class="team">${C.MEMBERS.map((m) => `
-        <div class="hero ${cur.who.has(m.id) ? "in" : ""}" style="--c:${m.color}">
+        <div class="hero ${cur.who.has(m.id) ? "in" : ""}" style="--c:${m.color}" ${m.kind === "boy" ? "data-boy" : ""}>
           ${heroSVG(m)}${cur.who.has(m.id) ? `<span class="check" aria-label="شارك">✓</span>` : ""}
           <span class="nm">${esc(m.name)}</span>
         </div>`).join("")}</div>
       <p class="hint">${hint}</p>`;
 
-    // الالتزامات
+    // الالتزامات: بطاقة وحدة بأسطر مختصرة
     const shown = [];
     for (const type of ["rent", "internet", "electric"]) {
       const ofType = S.obs.filter((o) => o.type === type);
@@ -365,55 +365,68 @@
       const p = pct(o.funded, o.amount);
       const full = p >= 99.99, late = o.due < today && !full;
       const dd = daysBetween(today, o.due);
-      const when = late ? `فات موعده من ${daysTxt(-dd)}` : dd === 0 ? "يستحق اليوم" : `باقي ${daysTxt(dd)}`;
-      const status = full ? `<span class="pill ok">جاهز ✓</span>`
-        : late ? `<span class="pill late">ناقص ${money(o.amount - o.funded)}</span>`
-        : `<span class="pill">باقي ${money(o.amount - o.funded)}</span>`;
-      return `<article class="card bill ${full ? "full" : ""} ${late ? "late" : ""}">
-        <div class="bill-top">
-          <span class="bill-ic" aria-hidden="true">${ICON[o.type]}</span>
-          <div class="bill-t"><b>${o.label}</b><small>${o.sub} · ${fmtDate(o.due)}</small></div>
-          ${status}
+      const when = late ? `فات موعده` : dd === 0 ? "اليوم" : `بعد ${daysTxt(dd)}`;
+      const st = full ? `<span class="st ok">جاهز ✓</span>`
+        : late ? `<span class="st late">ناقص ${money(o.amount - o.funded)}</span>`
+        : `<span class="st">باقي ${money(o.amount - o.funded)}</span>`;
+      return `<div class="brow ${full ? "full" : ""} ${late ? "late" : ""}">
+        <span class="bic" aria-hidden="true">${ICON[o.type]}</span>
+        <div class="bmid">
+          <div class="bline"><b>${o.label}</b>${st}</div>
+          ${bar(p)}
+          <small>${fmtDate(o.due)} · ${when}</small>
         </div>
-        ${bar(p)}
-        <div class="bill-bot"><span>${money(o.funded)} من ${money(o.amount)}${o.estimated ? " <em>(ميزانية)</em>" : ""}</span><span>${when}</span></div>
-      </article>`;
+      </div>`;
     }).join("") || `<p class="muted">ما فيه التزامات قريبة.</p>`;
 
-    // السيارة
-    const carLeft = Math.max(0, 100 - S.carP);
-    $("car").innerHTML = `
-      <div class="goal-head"><b>السيارة 🚗</b><span>${money(S.alloc.car)} من ${money(C.CAR_GOAL)}</span></div>
-      <div class="road" aria-hidden="true">
-        <span class="flag">🏁</span>
-        <div class="lane"></div>
-        <div class="car" style="--p:${S.carP}">${carSVG()}</div>
-      </div>
-      <p class="goal-note">${S.carP >= 100 ? "وصلنا! السيارة جاهزة 🎉" : `باقي <b>${Math.ceil(carLeft)}%</b> على الهدف`}</p>`;
-
-    // المتراكم
+    // الحلم الكبير: السيارة + المتراكم
     const ap = pct(S.alloc.arrears, C.ARREARS_TOTAL);
-    $("arrears").innerHTML = `
-      <div class="goal-head"><b>الإيجار المتراكم 🗝️</b><span>${money(S.alloc.arrears)} من ${money(C.ARREARS_TOTAL)}</span></div>
-      ${bar(ap, "thick coral")}
-      <p class="goal-note">${S.arrearsDone ? "سددناه كامل! ارتحنا منه 🎉" : `باقي <b>${money(C.ARREARS_TOTAL - S.alloc.arrears)}</b> ريال ونخلص منه`}</p>`;
+    $("dream").innerHTML = `
+      <div class="dream-head">
+        <div><span class="eyebrow">حلمنا الكبير</span><h2>السيارة</h2></div>
+        <div class="dream-pct"><b>${Math.floor(S.carP)}%</b><small>${money(S.alloc.car)} من ${money(C.CAR_GOAL)}</small></div>
+      </div>
+      <button class="road" id="road" type="button" aria-label="السيارة">
+        <span class="flag">🏁</span>
+        <span class="lane"></span>
+        <span class="car" style="--p:${S.carP}">${carSVG()}<span class="beep">بيب بيب!</span></span>
+      </button>
+      <p class="dream-note">${S.carP >= 100 ? "وصلنا! السيارة جاهزة 🎉🔑" : `باقي <b>${money(C.CAR_GOAL - S.alloc.car)}</b> ريال ونستلم المفتاح 🔑`}</p>
+      <div class="mini">
+        <div class="bline"><b>🗝️ الإيجار المتراكم</b><span>${S.arrearsDone ? "خلصناه 🎉" : `${money(S.alloc.arrears)} من ${money(C.ARREARS_TOTAL)}`}</span></div>
+        ${bar(ap, "coral")}
+      </div>`;
+    $("road").onclick = (e) => {
+      const r = e.currentTarget; r.classList.remove("honk"); void r.offsetWidth; r.classList.add("honk");
+    };
 
-    // الإحصائيات والشارات
-    $("stats").innerHTML = `
-      <div class="stat"><span>🔥</span><b>${S.streak}</b><small>${S.streak ? `${weeksTxt(S.streak)} ورا بعض` : "ابدأوا السلسلة!"}</small></div>
-      <div class="stat"><span>🎯</span><b>${S.closed}</b><small>جولات قفلناها</small></div>
-      <div class="stat"><span>✅</span><b>${S.funded.length}</b><small>التزامات خلصناها</small></div>`;
-    $("badges").innerHTML = S.badges.map((b) =>
-      `<div class="badge ${b.on ? "on" : ""}" title="${b.t}"><span>${b.i}</span><small>${b.t}</small></div>`).join("");
+    // الإنجازات: سطر بسيط + الشارات المفتوحة بس
+    const got = S.badges.filter((b) => b.on), next = S.badges.find((b) => !b.on);
+    $("wins").innerHTML = `
+      <div class="wins-top">
+        <div class="wstat"><span>🔥</span><b>${S.streak}</b><small>${S.streak ? `${S.streak === 1 ? "أسبوع" : weeksTxt(S.streak)} ورا بعض` : "ابدأوا السلسلة"}</small></div>
+        <div class="wstat"><span>🎯</span><b>${S.closed}</b><small>جولات قفلناها</small></div>
+      </div>
+      <div class="got">
+        ${got.map((b) => `<button type="button" class="medal" data-t="${b.i} ${b.t}" aria-label="${b.t}">${b.i}</button>`).join("") || `<span class="muted">أول شارة تجي مع أول قطة 🪙</span>`}
+      </div>
+      ${next ? `<p class="next">الشارة الجاية: <b>${next.i} ${next.t}</b></p>` : `<p class="next">أخذتوا كل الشارات! أساطير 🏆</p>`}
+      <details class="all"><summary>كل الشارات (${got.length} من ${S.badges.length})</summary>
+        <div class="badges">${S.badges.map((b) => `<div class="badge ${b.on ? "on" : ""}"><span>${b.i}</span><small>${b.t}</small></div>`).join("")}</div>
+      </details>`;
+    $("wins").querySelectorAll(".medal").forEach((m) => (m.onclick = () => toast(m.dataset.t)));
 
-    // السجل
-    const recent = [...contribs].sort((a, b) => b.date - a.date || b.idx - a.idx).slice(0, 20);
-    $("log").innerHTML = recent.map((c) => `
-      <li>
+    // السجل: آخر 5 وزر "شوف الكل"
+    const recent = [...contribs].sort((a, b) => b.date - a.date || b.idx - a.idx).slice(0, 30);
+    $("log").innerHTML = recent.map((c, i) => `
+      <li class="${i >= 5 ? "more" : ""}">
         <span class="av" style="--c:${c.member ? c.member.color : "#ccc"}">${heroSVG(c.member)}</span>
         <div class="who"><b>${esc(c.member ? c.member.name : c.rawName)}</b><small>${fmtDate(c.date)}${ITEM_LABEL[c.item] ? ` · <em>${ITEM_LABEL[c.item]}</em>` : ""}</small></div>
         <span class="amt">${money(c.amount)} <small>ريال</small></span>
       </li>`).join("") || `<li class="empty">ما فيه قطات للحين، كونوا أول ناس 🪙</li>`;
+    $("log").classList.remove("open");
+    $("log-more").hidden = recent.length <= 5;
+    $("log-more").textContent = "شوف الكل";
 
     $("updated").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-SA-u-nu-latn", { hour: "numeric", minute: "2-digit" });
   }
@@ -604,5 +617,21 @@
     else toast("رابط الفورم ما انحط للحين في config.js");
   });
   $("refresh").addEventListener("click", load);
+  $("log-more").addEventListener("click", (e) => {
+    const open = $("log").classList.toggle("open");
+    e.currentTarget.textContent = open ? "أقل" : "شوف الكل";
+  });
+
+  // تضغط على الشخصية: تنط وتشجّع
+  const CHEERS = ["يلا يا أبطال! 💪", "قطة قطة ونوصل 🚗", "كفو عليكم 👏", "الحصالة جوعانة 🪙", "فريق ولا أروع 💚", "قربنا! ✨", "أنا جاهز/ة 🦸"];
+  $("round").addEventListener("click", (e) => {
+    const h = e.target.closest(".hero");
+    if (!h) return;
+    e.stopPropagation();
+    const said = h.querySelector(".say") || h.appendChild(Object.assign(document.createElement("span"), { className: "say" }));
+    said.textContent = CHEERS[(Math.random() * CHEERS.length) | 0].replace("جاهز/ة", h.dataset.boy ? "جاهز" : "جاهزة");
+    h.classList.remove("poke"); void h.offsetWidth; h.classList.add("poke");
+    clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove("poke"), 1800);
+  });
   load();
 })();
