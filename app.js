@@ -370,13 +370,14 @@
         </div>
         ${seats}
       </div>
-      <div class="gauge" aria-label="ملخص الجولة">
-        <b>${money(cur.total)}</b>
-        <small>من ${money(goal)}</small>
-        <div class="vbar"><span style="height:${P}%"></span></div>
-        <b class="gp">${Math.floor(P)}%</b>
-        <small>${cur.met ? "مكتملة ✓" : `باقي ${money(left)}`}</small>
       </div>
+      <div class="gauge" aria-label="ملخص الجولة">
+        <div class="g-top">
+          <div><b>${money(cur.total)}</b> <span>من ${money(goal)} ريال</span></div>
+          <b class="gp">${Math.floor(P)}%</b>
+        </div>
+        ${bar(P, "thick")}
+        <p class="g-note">${cur.met ? "قفلنا جولة الأسبوع مع بعض 🤍" : `باقي <b>${money(left)}</b> ريال ونقفل الجولة 💪`}</p>
       </div>
       <p class="hint">${hint}</p>`;
 
