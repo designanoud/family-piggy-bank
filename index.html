@@ -11,6 +11,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      var t = null; try { t = localStorage.getItem("piggy-theme"); } catch (e) {}
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (t === "dark") document.documentElement.classList.add("dark");
+    })();
+  </script>
 </head>
 <body>
   <div id="demo-banner" class="demo-banner" hidden>وضع تجريبي: الأرقام اللي تشوفونها وهمية، للتجربة بس</div>
@@ -23,7 +30,10 @@
         <p class="sub">مع بعض نقفلها، قطة قطة</p>
       </div>
     </div>
-    <div class="level" id="level" title="مستوى العائلة"></div>
+    <div class="top-end">
+      <div class="level" id="level" title="مستوى العائلة"></div>
+      <button class="theme" id="theme" type="button" aria-label="تغيير الوضع"></button>
+    </div>
   </header>
 
   <main>

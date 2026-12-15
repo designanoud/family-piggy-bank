@@ -745,6 +745,25 @@
     else toast("رابط الفورم ما انحط للحين في config.js");
   });
   $("refresh").addEventListener("click", load);
+
+  // ---------- الوضع الداكن / الفاتح ----------
+  const root = document.documentElement;
+  function drawTheme() {
+    const dark = root.classList.contains("dark");
+    $("theme").textContent = dark ? "☀️" : "🌙";
+    $("theme").setAttribute("aria-label", dark ? "الوضع الفاتح" : "الوضع الداكن");
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1714" : "#00463c";
+  }
+  $("theme").addEventListener("click", () => {
+    const dark = root.classList.toggle("dark");
+    try { localStorage.setItem("piggy-theme", dark ? "dark" : "light"); } catch {}
+    drawTheme();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", (e) => {
+    let saved = null; try { saved = localStorage.getItem("piggy-theme"); } catch {}
+    if (!saved) { root.classList.toggle("dark", e.matches); drawTheme(); }
+  });
+  drawTheme();
   $("log-more").addEventListener("click", (e) => {
     const open = $("log").classList.toggle("open");
     e.currentTarget.textContent = open ? "أقل" : "شوف الكل";

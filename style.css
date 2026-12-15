@@ -13,8 +13,7 @@
   --r: 22px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+html.dark {
     --bg: #0d1714;
     --card: #15221e;
     --text: #eaf3ea;
@@ -25,7 +24,7 @@
     --shadow: none;
     color-scheme: dark;
   }
-}
+
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -48,12 +47,19 @@ em { font-style: normal; color: var(--coral); }
 }
 
 /* ---------- الهيدر ---------- */
+.top-end { display: flex; align-items: center; gap: 8px; }
+.theme {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--card); font-size: 20px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+}
+.theme:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-mark { width: 42px; display: block; }
 .brand-mark svg { display: block; width: 100%; overflow: visible; }
 h1 { font-size: 24px; margin: 0; font-weight: 800; color: var(--green); }
-@media (prefers-color-scheme: dark) { h1 { color: var(--lime); } }
+html.dark h1 { color: var(--lime); }
+
 .sub { margin: 0; color: var(--muted); font-size: 14px; }
 .level {
   background: var(--lime); color: var(--green); border-radius: 16px;
@@ -175,7 +181,8 @@ h2 { font-size: 18px; margin: 28px 4px 12px; font-weight: 800; }
 .fly { position: fixed; left: 0; top: 0; margin: -14px 0 0 -14px; font-size: 28px; z-index: 40; pointer-events: none; }
 .hello { margin: 10px 0 0; font-size: 15px; min-height: 1.6em; color: var(--green); }
 .hello b { color: var(--coral); }
-@media (prefers-color-scheme: dark) { .hello { color: var(--lime); } }
+html.dark .hello { color: var(--lime); }
+
 
 /* ---------- احتفال الفريق ---------- */
 .party {
@@ -267,12 +274,11 @@ h2 { font-size: 18px; margin: 28px 4px 12px; font-weight: 800; }
 .mini .bline b { font-size: 15px; }
 .mini .bline span { font-size: 13px; opacity: .8; }
 .mini .bar { background: rgba(0, 70, 60, .12); }
-@media (prefers-color-scheme: dark) {
-  .dream { background: #1e3a2a; color: var(--lime); }
-  .road::before { background: #0d1714; }
-  .mini { border-color: rgba(230, 245, 200, .2); }
-  .mini .bar { background: rgba(230, 245, 200, .12); }
-}
+html.dark .dream { background: #1e3a2a; color: var(--lime); }
+html.dark .road::before { background: #0d1714; }
+html.dark .mini { border-color: rgba(230, 245, 200, .2); }
+html.dark .mini .bar { background: rgba(230, 245, 200, .12); }
+
 
 /* ---------- الإنجازات ---------- */
 .wins-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -355,7 +361,8 @@ footer p { margin: 6px 0 0; }
   border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--text); cursor: pointer;
 }
 .chip.on { background: var(--green); border-color: var(--green); color: #fff; }
-@media (prefers-color-scheme: dark) { .chip.on { background: var(--lime); border-color: var(--lime); color: var(--green); } }
+html.dark .chip.on { background: var(--lime); border-color: var(--lime); color: var(--green); }
+
 .amt-in {
   width: 100%; margin-top: 10px; min-height: 52px; font: inherit; font-size: 18px; text-align: center;
   border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text);
@@ -378,4 +385,13 @@ footer p { margin: 6px 0 0; }
 }
 @media (min-width: 600px) {
   .badges { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .top { gap: 8px; }
+  h1 { font-size: 21px; }
+  .brand-mark { width: 34px; }
+  .sub { font-size: 12.5px; }
+  .brand { min-width: 0; }
+  .theme { width: 40px; height: 40px; font-size: 18px; }
+  .level { padding: 5px 10px; }
 }
