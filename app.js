@@ -52,6 +52,22 @@
     const t = Date.parse(s);
     return isNaN(t) ? null : sod(new Date(t));
   };
+  // التاريخ مع الوقت (للتصفير)
+  const parseStamp = (raw) => {
+    const d = parseDate(raw); if (!d) return null;
+    const t = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM|ص|م)?/i.exec(normDigits(raw).replace(/^\S+/, ""));
+    if (t) {
+      let h = +t[1]; const ap = (t[4] || "").toUpperCase();
+      if ((ap === "PM" || ap === "م") && h < 12) h += 12;
+      if ((ap === "AM" || ap === "ص") && h === 12) h = 0;
+      d.setHours(h, +t[2], +(t[3] || 0));
+    }
+    return d;
+  };
+  const RESET = (() => {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String(C.RESET_AT || "").trim());
+    return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+  })();
   const normName = (s) => String(s || "").trim()
     .replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا")
     .replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ");
@@ -120,9 +136,10 @@
       return {
         idx, amount, rawName, member: findMember(rawName),
         item: itemI >= 0 ? mapItem(r[itemI]) : "auto",
-        date, calcDate: date < start ? start : date
+        date, calcDate: date < start ? start : date,
+        stamp: dateI >= 0 ? parseStamp(r[dateI]) : null
       };
-    }).filter((c) => c.amount > 0 && c.rawName);
+    }).filter((c) => c.amount > 0 && c.rawName && !(RESET && c.stamp && c.stamp < RESET));
   }
 
   // ---------- الالتزامات ----------
@@ -631,6 +648,7 @@
     const h = (rows[0] || []).map((x) => String(x).trim());
     const ni = h.findIndex((x) => /الاسم|اسم/.test(x)), ai = h.findIndex((x) => /المبلغ|مبلغ/.test(x));
     for (const p of readPending()) {
+      if (RESET && p.ts < RESET.getTime()) continue;
       const found = ni >= 0 && ai >= 0 && body.some((r) => normName(r[ni]) === normName(p.name) && parseAmount(r[ai]) === p.amount);
       if (found) continue;
       if (now - p.ts > 4 * 60e3) { toast(`قطة ${p.name} (${p.amount}) ما وصلت للشيت 😕 سجّلوها مرة ثانية`); continue; }
