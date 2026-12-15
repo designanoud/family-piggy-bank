@@ -8,6 +8,13 @@ window.CONFIG = {
   SHEET_NAME: "",                    // اسم التبويب تحت في الشيت. فاضي = أول تبويب
   FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfQprVVBwVecq3pDlufHk8q1LdjsUBtElBmv1rLPRt5hzLxng/viewform",                      // رابط الفورم اللي ترسلينه للعائلة
 
+  // أرقام أسئلة الفورم (من "ملء النموذج مسبقًا") عشان التسجيل يصير من داخل الموقع
+  FORM_ENTRIES: {
+    name: "entry.506343200",
+    amount: "entry.1471437946",
+    item: "entry.1160018331"
+  },
+
   // ---- التواريخ (الصيغة: yyyy-mm-dd) ----
   START_DATE: "2026-12-13",          // من متى نبدأ نحسب القطات
   RENT_NEXT_DUE: "2027-01-01",       // موعد دفعة الإيجار الجاية، وبعدها كل 3 شهور تلقائيًا

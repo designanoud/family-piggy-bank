@@ -491,6 +491,7 @@
         if (!res.ok || /^\s*(<!DOCTYPE|<html)/i.test(txt)) throw new Error("private");
         rows = parseCSV(txt);
       }
+      rows = mergePending(rows);
       const contribs = rowsToContribs(rows);
       const S = compute(contribs, start);
       render(contribs, S);
@@ -505,9 +506,103 @@
     }
   }
 
-  const cta = $("cta");
-  if (C.FORM_URL) cta.href = C.FORM_URL;
-  else cta.addEventListener("click", (e) => { e.preventDefault(); toast("رابط الفورم ما انحط للحين في config.js"); });
+  // ---------- القطات اللي انرسلت وللحين ما وصلت للشيت ----------
+  const PKEY = "piggy-pending" + (DEMO ? "-demo" : "");
+  const readPending = () => { try { return JSON.parse(localStorage.getItem(PKEY) || "[]"); } catch { return []; } };
+  const savePending = (l) => { try { localStorage.setItem(PKEY, JSON.stringify(l)); } catch {} };
+  let demoExtra = [];
+  function mergePending(rows) {
+    if (DEMO) return [...rows, ...demoExtra];
+    const now = Date.now(), keep = [], add = [];
+    const body = rows.slice(1);
+    const h = (rows[0] || []).map((x) => String(x).trim());
+    const ni = h.findIndex((x) => /الاسم|اسم/.test(x)), ai = h.findIndex((x) => /المبلغ|مبلغ/.test(x));
+    for (const p of readPending()) {
+      const found = ni >= 0 && ai >= 0 && body.some((r) => normName(r[ni]) === normName(p.name) && parseAmount(r[ai]) === p.amount);
+      if (found) continue;
+      if (now - p.ts > 4 * 60e3) { toast(`قطة ${p.name} (${p.amount}) ما وصلت للشيت 😕 سجّلوها مرة ثانية`); continue; }
+      keep.push(p);
+      const r = []; r[0] = p.iso;
+      if (ni >= 0) r[ni] = p.name; if (ai >= 0) r[ai] = String(p.amount);
+      const ii = h.findIndex((x) => /البند|بند/.test(x)); if (ii >= 0) r[ii] = p.item;
+      add.push(h.map((_, j) => r[j] ?? ""));
+    }
+    savePending(keep);
+    clearTimeout(mergePending.t);
+    if (keep.length) mergePending.t = setTimeout(load, 20e3); // نتأكد بعد شوي إنها وصلت
+    return [...rows, ...add];
+  }
+
+  // ---------- نافذة "سجّل قطتك" ----------
+  const ITEMS = [["", "تلقائي"], ["الإيجار", "🏠 الإيجار"], ["النت", "📶 النت"], ["الكهرباء", "💡 الكهرباء"], ["الإيجار المتراكم", "🗝️ المتراكم"], ["السيارة", "🚗 السيارة"]];
+  const formId = (/\/forms\/d\/e\/([^/]+)/.exec(C.FORM_URL || "") || [])[1];
+  const canPost = formId && C.FORM_ENTRIES && C.FORM_ENTRIES.name && C.FORM_ENTRIES.amount;
+  const dlg = $("add"), sel = { who: null, amount: 0, item: "" };
+  try { sel.who = localStorage.getItem("piggy-me"); } catch {}
+
+  function drawForm() {
+    $("add-who").innerHTML = C.MEMBERS.map((m) => `
+      <button type="button" class="pick ${sel.who === m.id ? "on" : ""}" data-who="${m.id}" style="--c:${m.color}">
+        ${heroSVG(m)}<span>${esc(m.name)}</span></button>`).join("");
+    $("add-quick").innerHTML = [25, 50, 100, 200].map((n) =>
+      `<button type="button" class="chip ${sel.amount === n ? "on" : ""}" data-amt="${n}">${n}</button>`).join("");
+    $("add-item").innerHTML = ITEMS.map(([v, t]) =>
+      `<button type="button" class="chip ${sel.item === v ? "on" : ""}" data-item="${v}">${t}</button>`).join("");
+    const m = C.MEMBERS.find((x) => x.id === sel.who);
+    const ok = m && sel.amount > 0;
+    $("add-go").disabled = !ok;
+    $("add-go").textContent = ok ? `حطّ ${money(sel.amount)} ريال في الحصالة` : "اختاروا الاسم والمبلغ";
+  }
+  function openAdd() {
+    $("add-form").hidden = false; $("add-done").hidden = true;
+    sel.amount = 0; sel.item = ""; $("add-amt").value = "";
+    drawForm();
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+  }
+  dlg.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (e.target === dlg || (b && b.dataset.close != null)) return dlg.close();
+    if (!b) return;
+    if (b.dataset.who) { sel.who = b.dataset.who; try { localStorage.setItem("piggy-me", sel.who); } catch {} }
+    else if (b.dataset.amt) { sel.amount = +b.dataset.amt; $("add-amt").value = ""; }
+    else if (b.dataset.item != null) sel.item = b.dataset.item;
+    else return;
+    drawForm();
+  });
+  $("add-amt").addEventListener("input", (e) => { sel.amount = parseAmount(e.target.value); drawForm(); });
+
+  $("add-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const m = C.MEMBERS.find((x) => x.id === sel.who);
+    if (!m || !(sel.amount > 0)) return;
+    const go = $("add-go"); go.disabled = true; go.textContent = "لحظة…";
+    const entry = { name: m.name, amount: Math.round(sel.amount * 100) / 100, item: sel.item, iso: fmtISO(new Date()), ts: Date.now() };
+    try {
+      if (DEMO) demoExtra.push([entry.iso, entry.name, String(entry.amount), entry.item]);
+      else {
+        const body = new URLSearchParams();
+        body.append(C.FORM_ENTRIES.name, entry.name);
+        body.append(C.FORM_ENTRIES.amount, String(entry.amount));
+        if (entry.item && C.FORM_ENTRIES.item) body.append(C.FORM_ENTRIES.item, entry.item);
+        await fetch(`https://docs.google.com/forms/d/e/${formId}/formResponse`, { method: "POST", mode: "no-cors", body });
+        savePending([...readPending(), entry]);
+      }
+    } catch {
+      toast("ما وصلت 😕 تأكدوا من النت وجربوا مرة ثانية"); drawForm(); return;
+    }
+    $("add-form").hidden = true; $("add-done").hidden = false;
+    $("add-done-hero").innerHTML = heroSVG(m);
+    $("add-done-msg").innerHTML = `كفو يا ${esc(m.name)}! 🎉<br><b>${money(entry.amount)} ريال</b> دخلت الحصالة`;
+    confetti();
+    load();
+  });
+
+  $("cta").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (canPost || DEMO) openAdd();
+    else if (C.FORM_URL) window.open(C.FORM_URL, "_blank", "noopener");
+    else toast("رابط الفورم ما انحط للحين في config.js");
+  });
   $("refresh").addEventListener("click", load);
   load();
 })();

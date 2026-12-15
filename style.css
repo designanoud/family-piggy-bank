@@ -50,7 +50,8 @@ em { font-style: normal; color: var(--coral); }
 /* ---------- الهيدر ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-pig { font-size: 34px; line-height: 1; }
+.brand-mark { width: 44px; display: block; }
+.brand-mark svg { display: block; width: 100%; transform: rotate(-6deg); }
 h1 { font-size: 24px; margin: 0; font-weight: 800; color: var(--green); }
 @media (prefers-color-scheme: dark) { h1 { color: var(--lime); } }
 .sub { margin: 0; color: var(--muted); font-size: 14px; }
@@ -212,6 +213,52 @@ footer p { margin: 6px 0 0; }
 }
 @keyframes pop { from { transform: translate(-50%, 20px); opacity: 0; } }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; display: none; }
+
+/* ---------- نافذة سجّل قطتك ---------- */
+.sheet {
+  border: 0; padding: 0; width: 100%; max-width: 520px; max-height: 92vh;
+  margin: auto auto 0; border-radius: 26px 26px 0 0;
+  background: var(--card); color: var(--text);
+}
+@media (min-width: 600px) { .sheet { margin: auto; border-radius: 26px; } }
+.sheet[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
+.sheet::backdrop { background: rgba(0, 30, 25, .45); }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet form, .sheet .done { padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet h3 { margin: 0; font-size: 20px; }
+.x { background: var(--track); border: 0; width: 40px; height: 40px; border-radius: 50%; font-size: 16px; color: var(--text); cursor: pointer; }
+.q { margin: 16px 0 8px; font-weight: 700; }
+.q small { font-weight: 400; color: var(--muted); }
+.picks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.pick { background: var(--track); border: 2px solid transparent; border-radius: 16px; padding: 6px 2px 4px; cursor: pointer; font: inherit; color: var(--text); }
+.pick svg { width: 100%; display: block; }
+.pick span { font-size: 12px; }
+.pick.on { border-color: var(--coral); background: color-mix(in srgb, var(--c) 35%, var(--card)); }
+.pick.on svg { animation: bounce 1.4s ease-in-out infinite; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-weight: 700; font-size: 16px; min-height: 46px; padding: 0 16px;
+  border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--text); cursor: pointer;
+}
+.chip.on { background: var(--green); border-color: var(--green); color: #fff; }
+@media (prefers-color-scheme: dark) { .chip.on { background: var(--lime); border-color: var(--lime); color: var(--green); } }
+.amt-in {
+  width: 100%; margin-top: 10px; min-height: 52px; font: inherit; font-size: 18px; text-align: center;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text);
+}
+.amt-in:focus, .chip:focus-visible, .pick:focus-visible, .go:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.go {
+  width: 100%; margin-top: 20px; min-height: 58px; border: 0; border-radius: 18px;
+  background: var(--coral); color: #fff; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 5px 0 #d4513d;
+}
+.go:disabled { background: var(--track); color: var(--muted); box-shadow: none; cursor: default; }
+.done { text-align: center; }
+.done-hero { width: 130px; margin: 10px auto 0; }
+.done-hero svg { animation: bounce 1.4s ease-in-out infinite; }
+.done p { font-size: 20px; margin: 8px 0 0; }
+.done b { color: var(--coral); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

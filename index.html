@@ -6,7 +6,7 @@
   <title>حصالة العائلة</title>
   <meta name="claude:search" content="لوحة عائلية تفاعلية لجمع المال بطريقة لعبة: جولة أسبوعية بشريط تقدم، التزامات شهرية، وهدف سيارة تمشي على طريق. شخصيات أبطال مقنّعين مرسومة، شارات ومستويات واحتفال confetti. واجهة عربية للجوال.">
   <meta name="theme-color" content="#00463c">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐷</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'><path d='M4 24c0-6 6-9 12-9 7 0 11 4 16 4s9-4 16-4c6 0 12 3 12 9 0 12-7 22-16 22-6 0-9-6-12-6s-6 6-12 6C11 46 4 36 4 24z' fill='%23ff6f59'/><ellipse cx='20' cy='29' rx='7' ry='5.5' fill='%23fff'/><ellipse cx='44' cy='29' rx='7' ry='5.5' fill='%23fff'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
 
   <header class="top">
     <div class="brand">
-      <span class="brand-pig" aria-hidden="true">🐷</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M4 24c0-6 6-9 12-9 7 0 11 4 16 4s9-4 16-4c6 0 12 3 12 9 0 12-7 22-16 22-6 0-9-6-12-6s-6 6-12 6C11 46 4 36 4 24z" fill="#ff6f59"/><ellipse cx="20" cy="29" rx="7" ry="5.5" fill="#fff"/><ellipse cx="44" cy="29" rx="7" ry="5.5" fill="#fff"/><circle cx="21.5" cy="30" r="2.6" fill="#17302b"/><circle cx="42.5" cy="30" r="2.6" fill="#17302b"/></svg></span>
       <div>
         <h1>حصالة العائلة</h1>
         <p class="sub">مع بعض نقفلها، قطة قطة</p>
@@ -32,7 +32,7 @@
     <!-- 1. جولة الأسبوع -->
     <section class="card round" id="round"></section>
 
-    <a class="cta" id="cta" target="_blank" rel="noopener">
+    <a class="cta" id="cta" href="#" role="button">
       <span>سجّل قطتك</span><span class="cta-coin" aria-hidden="true">🪙</span>
     </a>
 
@@ -67,6 +67,28 @@
       <p id="updated"></p>
     </footer>
   </main>
+
+  <dialog id="add" class="sheet" aria-labelledby="add-title">
+    <form id="add-form">
+      <div class="sheet-head">
+        <h3 id="add-title">سجّل قطتك 🪙</h3>
+        <button type="button" class="x" data-close aria-label="إغلاق">✕</button>
+      </div>
+      <p class="q">مين أنت؟</p>
+      <div class="picks" id="add-who"></div>
+      <p class="q">كم القطة؟</p>
+      <div class="chips" id="add-quick"></div>
+      <input id="add-amt" class="amt-in" inputmode="decimal" placeholder="أو اكتب المبلغ" autocomplete="off">
+      <p class="q">لوين؟ <small>(تلقائي = نوزعها على الأهم)</small></p>
+      <div class="chips" id="add-item"></div>
+      <button class="go" id="add-go" type="submit" disabled>اختاروا الاسم والمبلغ</button>
+    </form>
+    <div id="add-done" class="done" hidden>
+      <div class="done-hero" id="add-done-hero"></div>
+      <p id="add-done-msg"></p>
+      <button type="button" class="go" data-close>تمام</button>
+    </div>
+  </dialog>
 
   <div id="toast" class="toast" hidden></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
