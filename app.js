@@ -759,7 +759,8 @@
     try { localStorage.setItem("piggy-theme", dark ? "dark" : "light"); } catch {}
     drawTheme();
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", (e) => {
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", (e) => {
     let saved = null; try { saved = localStorage.getItem("piggy-theme"); } catch {}
     if (!saved) { root.classList.toggle("dark", e.matches); drawTheme(); }
   });
