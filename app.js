@@ -263,6 +263,7 @@
     </svg>`;
   }
 
+  const LAST = { left: 0, met: false };
   // ---------- مساعدات العرض ----------
   const daysTxt = (n) => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`;
   const weeksTxt = (n) => n === 1 ? "أسبوع" : n === 2 ? "أسبوعين" : n <= 10 ? `${n} أسابيع` : `${n} أسبوع`;
@@ -284,9 +285,11 @@
       const we = addDays(ws, 7);
       const inW = contribs.filter((c) => c.date >= ws && c.date < we);
       const total = inW.reduce((s, c) => s + c.amount, 0);
-      weeks.push({ ws, total, met: total >= C.WEEKLY_GOAL, who: new Set(inW.map((c) => c.member && c.member.id).filter(Boolean)) });
+      const sums = {};
+      inW.forEach((c) => { if (c.member) sums[c.member.id] = (sums[c.member.id] || 0) + c.amount; });
+      weeks.push({ ws, total, sums, met: total >= C.WEEKLY_GOAL, who: new Set(Object.keys(sums)) });
     }
-    const cur = weeks[weeks.length - 1] || { ws: weekStart(today), total: 0, met: false, who: new Set() };
+    const cur = weeks[weeks.length - 1] || { ws: weekStart(today), total: 0, sums: {}, met: false, who: new Set() };
     let streak = 0;
     for (let i = weeks.length - 1 - (cur.met ? 0 : 1); i >= 0 && weeks[i].met; i--) streak++;
     let best = 0, run = 0;
@@ -335,21 +338,38 @@
       ? `الإيجار الجاي جاهز 🎉 أي قطة زيادة تروح للمتراكم والسيارة`
       : `عشان الإيجار يكتمل بموعده (${fmtDate(end)}) تحتاجون تقريبًا <b>${money(perWeek)}</b> بالأسبوع`;
     $("round").classList.toggle("done", cur.met);
+    LAST.left = left; LAST.met = cur.met;
+    const P = pct(cur.total, goal), R = 44, CIRC = 2 * Math.PI * R;
+    const n = C.MEMBERS.length;
+    const seats = C.MEMBERS.map((m, i) => {
+      const a = (-90 + (360 / n) * i) * Math.PI / 180;
+      const pos = (r) => `left:${50 + r * Math.cos(a)}%;top:${50 + r * Math.sin(a)}%`;
+      const amt = cur.sums[m.id];
+      return `
+        <div class="hero seat ${amt ? "in" : ""}" data-id="${m.id}" style="--c:${m.color};${pos(39)}" ${m.kind === "boy" ? "data-boy" : ""}>
+          ${heroSVG(m)}<span class="nm">${esc(m.name)}</span>
+        </div>
+        ${amt ? `<span class="pile" style="${pos(19)}">+${money(amt)}</span>` : ""}`;
+    }).join("");
     $("round").innerHTML = `
       <div class="round-head">
-        <div>
-          <span class="eyebrow">جولة الأسبوع</span>
-          <div class="big"><b>${money(cur.total)}</b> <span>/ ${money(goal)} ريال</span></div>
-        </div>
-        <div class="days"><b>${daysLeft}</b><span>${daysLeft === 1 ? "آخر يوم" : daysLeft === 2 ? "يومين باقية" : "أيام باقية"}</span></div>
+        <span class="eyebrow">جولة الأسبوع</span>
+        <span class="days">${daysLeft === 1 ? "آخر يوم 🔥" : `باقي ${daysTxt(daysLeft)}`}</span>
       </div>
-      ${bar(pct(cur.total, goal), "thick")}
-      <p class="left">${cur.met ? "قفلتوا جولة الأسبوع! أبطال 🎉" : `باقي <b>${money(left)}</b> ريال ونقفل الجولة 💪`}</p>
-      <div class="team">${C.MEMBERS.map((m) => `
-        <div class="hero ${cur.who.has(m.id) ? "in" : ""}" style="--c:${m.color}" ${m.kind === "boy" ? "data-boy" : ""}>
-          ${heroSVG(m)}${cur.who.has(m.id) ? `<span class="check" aria-label="شارك">✓</span>` : ""}
-          <span class="nm">${esc(m.name)}</span>
-        </div>`).join("")}</div>
+      <div class="circle" id="circle">
+        <div class="mat"></div>
+        <div class="pot" id="pot">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="${R}" class="ring-bg"/>
+            <circle cx="50" cy="50" r="${R}" class="ring" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - P / 100)}"/>
+          </svg>
+          <div class="pot-in">
+            ${cur.met ? `<b>قفلناها!</b><small>${money(cur.total)} ريال 🎉</small>` : `<b>${money(cur.total)}</b><small>من ${money(goal)}</small>`}
+          </div>
+        </div>
+        ${seats}
+      </div>
+      <p class="left">${cur.met ? "قفلنا جولة الأسبوع مع بعض 🤍" : `باقي <b>${money(left)}</b> ريال ونقفل الجولة 💪`}</p>
       <p class="hint">${hint}</p>`;
 
     // الالتزامات: بطاقة وحدة بأسطر مختصرة
@@ -449,18 +469,80 @@
       "lvl-" + S.level
     ];
     const store = "piggy-seen" + (demo ? "-demo" : "");
+    const wkKey = "piggy-week" + (demo ? "-demo" : ""), thisWeek = fmtISO(weekStart(today));
+    let lastWeek = null;
+    try { lastWeek = localStorage.getItem(wkKey); localStorage.setItem(wkKey, thisWeek); } catch {}
+    const newWeek = lastWeek && lastWeek !== thisWeek;
     let seen = null;
     try { seen = JSON.parse(localStorage.getItem(store) || "null"); } catch {}
     try { localStorage.setItem(store, JSON.stringify(keys)); } catch {}
     if (!seen) return;
     const fresh = keys.filter((k) => !seen.includes(k));
+    if (fresh.some((k) => k.startsWith("w-"))) return party();
+    if (newWeek) toast("جولة جديدة بدت! يلا نقفلها مع بعض 💪");
     if (!fresh.length) return;
     const b = S.badges.find((x) => fresh.includes("b-" + x.k));
-    const msg = fresh.some((k) => k.startsWith("w-")) ? "قفلنا جولة الأسبوع! 🎉"
-      : fresh.some((k) => k.startsWith("o-")) ? "قفلنا التزام! كفو عليكم 👏"
+    const msg = fresh.some((k) => k.startsWith("o-")) ? "قفلنا التزام! كفو عليكم 👏"
       : b ? `شارة جديدة: ${b.i} ${b.t}` : `وصلنا مستوى ${S.level}! 🚀`;
     toast(msg); confetti();
   }
+  const WARM = [
+    "قفلنا جولة الأسبوع مع بعض 🤍<br>كل قطة منكم فرقت، والله لا يفرق هالجمعة.",
+    "يا عيني على هالعيلة! 💚<br>جولة كاملة بتعاوننا، شكرًا لكل واحد فيكم.",
+    "مع بعض نقدر 🤍<br>جولة ثانية انقفلت، والحلم يقرب أكثر.",
+    "إيد وحدة ما تصفق 👏<br>وإحنا كلنا إيد وحدة. فخورين فيكم!"
+  ];
+  function party() {
+    if ($("add").open) { party.pending = true; return; }
+    $("party-heroes").innerHTML = C.MEMBERS.map((m) => `<span class="ph" style="--c:${m.color}">${heroSVG(m)}</span>`).join("");
+    $("party-msg").innerHTML = WARM[(Math.random() * WARM.length) | 0];
+    const d = $("party"); d.showModal ? d.showModal() : d.setAttribute("open", "");
+    confetti(); ding(true);
+  }
+  $("party").addEventListener("click", (e) => { if (e.target === $("party") || e.target.closest("[data-close]")) $("party").close(); });
+
+  // ---------- صوت العملة ----------
+  let actx = null;
+  const soundOn = () => { try { return localStorage.getItem("piggy-sound") !== "off"; } catch { return true; } };
+  function ding(big) {
+    if (!soundOn()) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const notes = big ? [784, 988, 1319, 1568] : [988, 1319];
+      notes.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.09;
+        o.type = "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.4);
+      });
+    } catch {}
+  }
+  function drawSound() { $("sound").textContent = soundOn() ? "🔊 الصوت شغال" : "🔇 الصوت مطفي"; }
+  $("sound").addEventListener("click", () => {
+    try { localStorage.setItem("piggy-sound", soundOn() ? "off" : "on"); } catch {}
+    drawSound(); ding();
+  });
+  drawSound();
+
+  // العملة تطير من مكان الشخص للحصالة
+  function flyCoin(id) {
+    const seat = document.querySelector(`.seat[data-id="${id}"]`), pot = $("pot");
+    if (!seat || !pot || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const a = seat.getBoundingClientRect(), b = pot.getBoundingClientRect();
+    const c = Object.assign(document.createElement("span"), { className: "fly", textContent: "🪙" });
+    document.body.appendChild(c);
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+    c.animate([
+      { transform: `translate(${x0}px,${y0}px) scale(.6)`, opacity: 0 },
+      { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 60}px) scale(1.3)`, opacity: 1, offset: .5 },
+      { transform: `translate(${x1}px,${y1}px) scale(.8)`, opacity: 1 }
+    ], { duration: 900, easing: "cubic-bezier(.4,0,.3,1)" }).onfinish = () => {
+      c.remove(); pot.classList.remove("gulp"); void pot.offsetWidth; pot.classList.add("gulp");
+    };
+  }
+
   function toast(msg) {
     const t = $("toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(t._h); t._h = setTimeout(() => (t.hidden = true), 3500);
@@ -509,7 +591,7 @@
       const S = compute(contribs, start);
       render(contribs, S);
       celebrate(S, DEMO);
-      $("round").onclick = () => { if (S.cur.met) confetti(); };
+      $("round").onclick = (e) => { if (S.cur.met && !e.target.closest(".hero")) party(); };
     } catch (e) {
       console.error(e);
       const el = $("error"); el.hidden = false;
@@ -562,6 +644,9 @@
     $("add-item").innerHTML = ITEMS.map(([v, t]) =>
       `<button type="button" class="chip ${sel.item === v ? "on" : ""}" data-item="${v}">${t}</button>`).join("");
     const m = C.MEMBERS.find((x) => x.id === sel.who);
+    $("add-hello").innerHTML = !m ? "" : LAST.met
+      ? `يا عيني عليك يا ${esc(m.name)}! الجولة مقفولة، وأي زيادة تقرّبنا للسيارة 🚗`
+      : `يلا يا ${esc(m.name)}! باقي <b>${money(LAST.left)}</b> ونقفل الجولة 💪`;
     const ok = m && sel.amount > 0;
     $("add-go").disabled = !ok;
     $("add-go").textContent = ok ? `حطّ ${money(sel.amount)} ريال في الحصالة` : "اختاروا الاسم والمبلغ";
@@ -589,6 +674,7 @@
     const m = C.MEMBERS.find((x) => x.id === sel.who);
     if (!m || !(sel.amount > 0)) return;
     const go = $("add-go"); go.disabled = true; go.textContent = "لحظة…";
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
     const entry = { name: m.name, amount: Math.round(sel.amount * 100) / 100, item: sel.item, iso: fmtISO(new Date()), ts: Date.now() };
     try {
       if (DEMO) demoExtra.push([entry.iso, entry.name, String(entry.amount), entry.item]);
@@ -606,8 +692,14 @@
     $("add-form").hidden = true; $("add-done").hidden = false;
     $("add-done-hero").innerHTML = heroSVG(m);
     $("add-done-msg").innerHTML = `كفو يا ${esc(m.name)}! 🎉<br><b>${money(entry.amount)} ريال</b> دخلت الحصالة`;
-    confetti();
+    ding(); confetti();
+    dlg.dataset.fly = m.id;
     load();
+  });
+  dlg.addEventListener("close", () => {
+    const id = dlg.dataset.fly; delete dlg.dataset.fly;
+    if (id) setTimeout(() => flyCoin(id), 150);
+    if (party.pending) { party.pending = false; setTimeout(party, 1300); }
   });
 
   $("cta").addEventListener("click", (e) => {
@@ -623,7 +715,7 @@
   });
 
   // تضغط على الشخصية: تنط وتشجّع
-  const CHEERS = ["يلا يا أبطال! 💪", "قطة قطة ونوصل 🚗", "كفو عليكم 👏", "الحصالة جوعانة 🪙", "فريق ولا أروع 💚", "قربنا! ✨", "أنا جاهز/ة 🦸"];
+  const CHEERS = ["يلا يا أبطال! 💪", "قطة قطة ونوصل 🚗", "كفو عليكم 👏", "الحصالة جوعانة 🪙", "فريق ولا أروع 💚", "قربنا! ✨", "أنا جاهز/ة 🦸", "همّتكم 🔥", "يا عيني يا عيني 😍"];
   $("round").addEventListener("click", (e) => {
     const h = e.target.closest(".hero");
     if (!h) return;

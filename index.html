@@ -6,7 +6,7 @@
   <title>حصالة العائلة</title>
   <meta name="claude:search" content="لوحة عائلية تفاعلية لجمع المال بطريقة لعبة: جولة أسبوعية بشريط تقدم، التزامات شهرية، وهدف سيارة تمشي على طريق. شخصيات أبطال مقنّعين مرسومة، شارات ومستويات واحتفال confetti. واجهة عربية للجوال.">
   <meta name="theme-color" content="#00463c">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M17 20h30v4c5 3 8 8 8 15v13c0 5-4 8-9 8H18c-5 0-9-3-9-8V39c0-7 3-12 8-15z' fill='%23e6f5c8' stroke='%2300463c' stroke-width='3' stroke-linejoin='round'/><rect x='14' y='13' width='36' height='9' rx='4' fill='%2300463c'/><rect x='26' y='15.5' width='12' height='3' rx='1.5' fill='%23e6f5c8'/><ellipse cx='24' cy='52' rx='8' ry='3.5' fill='%23f2c14e' stroke='%23c9962a' stroke-width='1.5'/><ellipse cx='40' cy='52' rx='8' ry='3.5' fill='%23f2c14e' stroke='%23c9962a' stroke-width='1.5'/><ellipse cx='32' cy='46' rx='8' ry='3.5' fill='%23f2c14e' stroke='%23c9962a' stroke-width='1.5'/><circle cx='32' cy='6' r='5.5' fill='%23f2c14e' stroke='%23c9962a' stroke-width='1.5'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><ellipse cx='32' cy='50' rx='20' ry='7' fill='%23c9962a'/><rect x='12' y='42' width='40' height='8' fill='%23c9962a'/><ellipse cx='32' cy='42' rx='20' ry='7' fill='%23f2c14e' stroke='%23c9962a' stroke-width='2'/><ellipse cx='32' cy='37' rx='20' ry='7' fill='%23c9962a'/><rect x='12' y='29' width='40' height='8' fill='%23c9962a'/><ellipse cx='32' cy='29' rx='20' ry='7' fill='%23f2c14e' stroke='%23c9962a' stroke-width='2'/><ellipse cx='32' cy='24' rx='20' ry='7' fill='%23c9962a'/><rect x='12' y='16' width='40' height='8' fill='%23c9962a'/><ellipse cx='32' cy='16' rx='20' ry='7' fill='%23ffd66b' stroke='%23c9962a' stroke-width='2'/><ellipse cx='32' cy='16' rx='12' ry='3.8' fill='none' stroke='%23c9962a' stroke-width='1.6'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
 
   <header class="top">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 20h30v4c5 3 8 8 8 15v13c0 5-4 8-9 8H18c-5 0-9-3-9-8V39c0-7 3-12 8-15z" fill="#e6f5c8" stroke="#00463c" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="13" width="36" height="9" rx="4" fill="#00463c"/><rect x="26" y="15.5" width="12" height="3" rx="1.5" fill="#e6f5c8"/><ellipse cx="24" cy="52" rx="8" ry="3.5" fill="#f2c14e" stroke="#c9962a" stroke-width="1.5"/><ellipse cx="40" cy="52" rx="8" ry="3.5" fill="#f2c14e" stroke="#c9962a" stroke-width="1.5"/><ellipse cx="32" cy="46" rx="8" ry="3.5" fill="#f2c14e" stroke="#c9962a" stroke-width="1.5"/><circle cx="32" cy="6" r="5.5" fill="#f2c14e" stroke="#c9962a" stroke-width="1.5"/></svg></span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="50" rx="20" ry="7" fill="#c9962a"/><rect x="12" y="42" width="40" height="8" fill="#c9962a"/><ellipse cx="32" cy="42" rx="20" ry="7" fill="#f2c14e" stroke="#c9962a" stroke-width="2"/><ellipse cx="32" cy="37" rx="20" ry="7" fill="#c9962a"/><rect x="12" y="29" width="40" height="8" fill="#c9962a"/><ellipse cx="32" cy="29" rx="20" ry="7" fill="#f2c14e" stroke="#c9962a" stroke-width="2"/><ellipse cx="32" cy="24" rx="20" ry="7" fill="#c9962a"/><rect x="12" y="16" width="40" height="8" fill="#c9962a"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="#ffd66b" stroke="#c9962a" stroke-width="2"/><ellipse cx="32" cy="16" rx="12" ry="3.8" fill="none" stroke="#c9962a" stroke-width="1.6"/></svg></span>
       <div>
         <h1>حصالة العائلة</h1>
         <p class="sub">مع بعض نقفلها، قطة قطة</p>
@@ -60,6 +60,7 @@
 
     <footer>
       <button class="link-btn" id="refresh">تحديث الأرقام</button>
+      <button class="link-btn" id="sound" type="button"></button>
       <p id="updated"></p>
     </footer>
   </main>
@@ -72,6 +73,7 @@
       </div>
       <p class="q">مين أنت؟</p>
       <div class="picks" id="add-who"></div>
+      <p class="hello" id="add-hello"></p>
       <p class="q">كم القطة؟</p>
       <div class="chips" id="add-quick"></div>
       <input id="add-amt" class="amt-in" inputmode="decimal" placeholder="أو اكتب المبلغ" autocomplete="off">
@@ -84,6 +86,12 @@
       <p id="add-done-msg"></p>
       <button type="button" class="go" data-close>تمام</button>
     </div>
+  </dialog>
+
+  <dialog id="party" class="party">
+    <div class="party-heroes" id="party-heroes"></div>
+    <p id="party-msg"></p>
+    <button type="button" class="go" data-close>الله يديمنا لبعض 🤍</button>
   </dialog>
 
   <div id="toast" class="toast" hidden></div>
