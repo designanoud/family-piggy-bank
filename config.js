@@ -6,7 +6,7 @@ window.CONFIG = {
   // خليه فاضي "" عشان يشتغل الموقع بالوضع التجريبي
   SHEET_ID: "1PU99YcrwVOn-HHZze87dc298ZJMK0ov1QS-MQ56TXFw",
   SHEET_NAME: "",                    // اسم التبويب تحت في الشيت. فاضي = أول تبويب
-  FORM_URL: "",                      // رابط الفورم اللي ترسلينه للعائلة
+  FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfQprVVBwVecq3pDlufHk8q1LdjsUBtElBmv1rLPRt5hzLxng/viewform",                      // رابط الفورم اللي ترسلينه للعائلة
 
   // ---- التواريخ (الصيغة: yyyy-mm-dd) ----
   START_DATE: "2026-12-13",          // من متى نبدأ نحسب القطات
